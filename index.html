@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trivia de comida</title>
+<meta name="description" content="Trivia de 2 opciones para decidir entre todos qué vamos a cenar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ee,#1d1412);--ink:light-dark(#2a1a14,#fbeee4);--red:light-dark(#e63b2e,#c8372b);--plate:light-dark(#ffffff,#2b2220);--rim:light-dark(#f1e6da,#3d302c);--ok:#2f9e5b;--mus:#ffc83d;--soft:light-dark(#7a5d50,#c9b2a6)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(4vw,16px);background:var(--red);color:#fff}
+h1{font:400 clamp(26px,4vw,36px)/1.05 "Lilita One",sans-serif;margin:0;letter-spacing:.01em}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+.prog{height:8px;background:color-mix(in srgb,var(--red) 30%,var(--bg))}
+.prog i{display:block;height:100%;background:var(--mus);transition:width .4s}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,3vw,36px) max(4vw,16px) 40px;background-color:var(--bg);background-image:linear-gradient(90deg,color-mix(in srgb,var(--red) 22%,transparent) 50%,transparent 50%),linear-gradient(color-mix(in srgb,var(--red) 22%,transparent) 50%,transparent 50%);background-size:56px 56px}
+section{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:18px}
+.card{width:100%;background:var(--bg);border-radius:20px;padding:20px 24px;box-shadow:0 6px 0 color-mix(in srgb,var(--red) 50%,transparent);text-align:center}
+.cat{font-weight:800;color:var(--red);margin:0 0 4px}
+.q{font:400 clamp(26px,3.8vw,36px)/1.1 "Lilita One",sans-serif;margin:0;text-wrap:balance}
+.intro .card,.lobby .card{padding:clamp(24px,5vw,48px) clamp(20px,5vw,48px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.title{font:400 clamp(32px,5.5vw,52px)/1.05 "Lilita One",sans-serif;margin:0;text-wrap:balance;color:var(--red)}
+.sub{font-size:clamp(17px,2.2vw,20px);font-weight:700;margin:0;max-width:34ch;text-wrap:balance}
+.join{display:grid;gap:12px;width:min(460px,100%);text-align:left}
+.join label{font-weight:800;font-size:14px}
+.join .line{display:flex;gap:10px;flex-wrap:wrap}
+.join .line input{flex:1 1 140px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;font-weight:800}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid color-mix(in srgb,var(--soft) 40%,transparent)}
+input{font:700 16px Nunito,sans-serif;min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--soft);background:var(--plate);color:var(--ink);width:100%}
+input.code{text-transform:uppercase;letter-spacing:.2em;font-weight:800}
+.err{color:var(--red);font-weight:800;margin:0;min-height:1.5em}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,4vw,48px);width:100%}
+.plate{appearance:none;border:0;cursor:pointer;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--plate) 0 58%,var(--rim) 59% 66%,var(--plate) 67% 100%);box-shadow:0 10px 0 rgba(0,0,0,.14),inset 0 -6px 0 rgba(0,0,0,.05);display:grid;place-items:center;padding:18%;color:var(--ink);font:800 clamp(18px,2.8vw,26px)/1.15 Nunito,sans-serif;text-wrap:balance;transition:transform .18s,box-shadow .18s;position:relative}
+button.plate:hover{transform:translateY(-6px) rotate(-2deg);box-shadow:0 16px 0 rgba(0,0,0,.14)}
+.plate:focus-visible{outline:4px solid var(--mus);outline-offset:6px}
+.plate .k{position:absolute;top:8%;left:50%;transform:translateX(-50%);font:400 15px "Lilita One",sans-serif;color:var(--soft)}
+.plate.picked{background:radial-gradient(circle,var(--plate) 0 58%,var(--mus) 59% 66%,var(--plate) 67% 100%)}
+.plate.deco{width:clamp(110px,20vw,150px);padding:0}
+.plate.big{width:clamp(220px,40vw,300px);padding:16%;align-content:center;gap:4px}
+.plate.big strong{font:400 clamp(30px,5vw,44px)/1 "Lilita One",sans-serif;color:var(--red)}
+.codebig{font:400 clamp(48px,10vw,80px)/1 "Lilita One",sans-serif;letter-spacing:.12em;color:var(--red);margin:0}
+.btn{appearance:none;border:0;cursor:pointer;min-height:48px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font:400 20px "Lilita One",sans-serif;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000);white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.btn:focus-visible,input:focus-visible{outline:4px solid var(--mus);outline-offset:3px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.alt{background:var(--plate);color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 25%,transparent)}
+.btn.small{min-height:44px;font-size:17px;padding:0 18px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.desc{font-size:18px;font-weight:700;margin:10px auto 0;max-width:40ch;text-wrap:balance}
+.link{font-size:14px;color:var(--soft);overflow-wrap:anywhere;margin:0}
+h3{font:400 24px/1.1 "Lilita One",sans-serif;margin:0 0 12px;text-align:left}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.people li{padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--red) 9%,var(--bg));font-weight:800}
+.people li.done{background:color-mix(in srgb,var(--ok) 22%,var(--bg))}
+.people li.done::before{content:"✓ ";color:var(--ok)}
+.people li.me{outline:2px solid var(--mus)}
+.dots{display:inline-flex;gap:6px;margin-top:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:b 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{opacity:.2;transform:translateY(-4px)}}
+.bars{display:grid;gap:10px;text-align:left}
+.bar{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) 3.5em;gap:10px;align-items:center}
+.bar .t{height:14px;border-radius:999px;background:color-mix(in srgb,var(--red) 12%,var(--bg));overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--red);border-radius:999px}
+.bar .t i.y{background:var(--mus)}
+.bar .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tally{display:grid;gap:6px;text-align:left;margin:0;padding:0;list-style:none}
+.tally li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.tally li span:last-child{font-weight:800;white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0;text-align:left}
+.status{color:var(--bg);background:var(--ink);opacity:.85;border-radius:999px;padding:6px 14px;font-size:14px;margin:0 0 14px}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:14px;padding:clamp(24px,5vw,48px) 20px}
+.drum{width:clamp(160px,30vw,220px);display:none}
+.drum svg{width:100%;height:auto;display:block}
+.rolling .drum{display:block}
+.rolling .title{animation:sube 3s ease-in forwards}
+@keyframes sube{from{transform:scale(.9)}to{transform:scale(1.08)}}
+.stick{transform-box:fill-box}
+.stick.l{transform-origin:0 0;animation:golpe .12s infinite alternate}
+.stick.r{transform-origin:100% 0;animation:golpe2 .12s infinite alternate;animation-delay:.06s}
+@keyframes golpe{from{transform:rotate(-12deg)}to{transform:rotate(4deg)}}
+@keyframes golpe2{from{transform:rotate(12deg)}to{transform:rotate(-4deg)}}
+.plate.big.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.count label{font-weight:800}
+.step{display:flex;align-items:center;gap:8px}
+.step input{width:4.5em;text-align:center;font-size:20px;padding:0 8px;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.step .btn{width:44px;padding:0;font-size:24px}
+.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.avb{appearance:none;border:3px solid transparent;background:var(--plate);border-radius:18px;padding:8px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;font:800 13px Nunito,sans-serif;color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
+.avb svg{width:56px;height:56px}
+.avb[aria-checked=true]{border-color:var(--mus);background:color-mix(in srgb,var(--mus) 22%,var(--plate))}
+.avb:focus-visible{outline:4px solid var(--mus);outline-offset:2px}
+.av{display:inline-block;width:28px;height:28px;vertical-align:middle;flex:none}
+.av svg{width:100%;height:100%;display:block}
+.people li{display:inline-flex;align-items:center;gap:6px}
+.me{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:18px}
+.me .av{width:48px;height:48px}
+[hidden]{display:none!important}
+@media(max-width:420px){.plates{grid-template-columns:minmax(0,1fr);justify-items:center}.plates .plate{width:min(240px,78vw)}.bar{grid-template-columns:minmax(6em,auto) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trivia de comida</h1>
+  <div class="pills">
+    <span class="pill" id="mesaPill" hidden>Mesa <b id="mesaCode"></b></span>
+    <span class="pill" id="qPill" hidden>Pregunta <b id="num">1</b>/<b id="tot">13</b></span>
+  </div>
+</header>
+<div class="prog"><i id="bar" style="width:0"></i></div>
+<main>
+  <p class="status" id="status" hidden></p>
+
+  <section id="intro" class="intro">
+    <div class="card">
+      <div class="plate deco" aria-hidden="true"></div>
+      <h2 class="title">Esta es la trivia de lo que vamos a cenar. ¡Comencemos!</h2>
+      <p class="sub">En esta trivia vamos a decidir qué vamos a cenar. Preguntas de 2 opciones.</p>
+      <form class="join" id="profileBox" hidden>
+        <div><label for="name">Crea tu usuario</label><input id="name" maxlength="20" autocomplete="nickname" placeholder="Por ejemplo: Neyen"></div>
+        <div><span class="lbl" id="avLbl">Elige tu personaje</span><div class="avs" id="avs" role="radiogroup" aria-labelledby="avLbl"></div></div>
+        <p class="err" id="profErr" aria-live="polite"></p>
+        <button class="btn" id="profBtn">Continuar</button>
+      </form>
+      <div class="join" id="menuBox" hidden>
+        <div class="me"><span id="meAv"></span><span>Hola, <b id="meName"></b></span><button class="btn alt small" id="editProf">Cambiar</button></div>
+        <div id="groupBox" class="join" hidden>
+          <div class="count"><label for="cuantos">¿Cuántos van a jugar?</label>
+            <div class="step"><button type="button" class="btn alt small" id="menos" aria-label="Uno menos">−</button><input id="cuantos" type="number" inputmode="numeric" min="2" max="20" value="3"><button type="button" class="btn alt small" id="mas" aria-label="Uno más">+</button></div></div>
+          <button class="btn" id="createBtn">Crear una mesa nueva</button>
+          <div class="or">o únete a una mesa</div>
+          <div class="line"><input id="codeIn" class="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código de la mesa" autocomplete="off"><button class="btn alt" id="joinBtn">Unirme</button></div>
+          <p class="err" id="joinErr" aria-live="polite"></p>
+        </div>
+        <button class="btn" id="soloBtn">Comenzar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="lobby" class="lobby" hidden>
+    <div class="card">
+      <p class="cat">Código de la mesa</p>
+      <p class="codebig" id="lobbyCode"></p>
+      <p class="link" id="lobbyLink"></p>
+      <button class="btn alt small" id="copyBtn">Copiar enlace para invitar</button>
+      <h3 style="text-align:center;margin:8px 0 0">Ya están <span id="lobbyCount">0</span></h3>
+      <ul class="people" id="lobbyPeople"></ul>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="btn alt small" id="beginBtn">Empezar sin esperar</button>
+      <p class="hint" id="lobbyHint"></p>
+      <button class="btn alt small" id="leaveBtn">Salir de la mesa</button>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="card"><h2 class="q" id="q"></h2><p class="hint" id="qHint">Elige un plato · teclas 1 y 2</p></div>
+    <div class="plates" id="plates"></div>
+    <button class="btn alt" id="back">Atrás</button>
+  </section>
+
+  <section id="wait" hidden>
+    <div class="card">
+      <p class="cat" id="waitQ"></p>
+      <h2 class="q">Esperando la respuesta de todos</h2>
+      <p class="desc" id="waitCount"></p>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <ul class="people" id="waitPeople" style="margin-top:14px"></ul>
+      <p class="hint" id="waitMine"></p>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="card reveal" id="reveal">
+      <h2 class="title">Y hoy comeremos…</h2>
+      <div class="drum" id="drum" aria-hidden="true">
+        <svg viewBox="0 0 200 150">
+          <g class="stick l"><line x1="40" y1="20" x2="92" y2="62" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="62" r="7" fill="#c98d4f"/></g>
+          <g class="stick r"><line x1="160" y1="20" x2="108" y2="62" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/><circle cx="108" cy="62" r="7" fill="#c98d4f"/></g>
+          <path d="M30 78v42q70 30 140 0V78" fill="#e63b2e"/>
+          <path d="M30 120q70 30 140 0" fill="none" stroke="#ffc83d" stroke-width="6"/>
+          <path d="M30 84l23 32 23-32 24 32 24-32 23 32 23-32" fill="none" stroke="#fff3d6" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="100" cy="78" rx="70" ry="16" fill="#fff8ee" stroke="#ffc83d" stroke-width="6"/>
+        </svg>
+      </div>
+      <div class="row"><div class="plate big" id="winner" hidden></div></div>
+      <p class="desc" id="why" hidden></p>
+      <p class="hint" id="drumHint">Sube el volumen para escuchar el redoble</p>
+      <button class="btn alt small" id="replay" hidden>Repetir el redoble</button>
+    </div>
+    <div class="card" id="tallyCard">
+      <h3 id="tallyTitle">Lo que votó la mesa</h3>
+      <ul class="tally" id="tally"></ul>
+    </div>
+    <div class="card" id="popCard" hidden>
+      <h3>Lo que más se cena con esta trivia</h3>
+      <div class="bars" id="pop"></div>
+      <p class="note" id="popNote"></p>
+    </div>
+    <div class="row">
+      <button class="btn" id="again">Volver a empezar</button>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+{
+// Cenas posibles
+const CENAS={
+ pizza:["Pizza","Para compartir al centro, con mucho queso y sin complicarse."],
+ tacos:["Tacos","Con las manos, con salsa picante y cada uno se arma el suyo."],
+ sushi:["Sushi del Gohan","Fresco, ligero y con un toque diferente."],
+ barrosluco:["Barros Luco del Mariet","Carne con queso derretido en pan: contundente y para comer con las manos."],
+ completo:["Completo de la Central","Con tomate, palta y mayo: rápido, sabroso y para comer con las manos."],
+ milanesa:["Milanesa con puré","Crujiente por fuera, con puré cremoso: sabor de casa."],
+ hamburguesa:["Hamburguesa","Contundente, con queso y papas fritas al lado."],
+ pasta:["Pasta","Sabor de casa, rápida y con su salsa favorita."],
+ ramen:["Ramen","Un caldo calentito con fideos que reconforta."],
+ ensalada:["Ensalada completa","Ligera, verde y lista en un momento."],
+ pollo:["Pollo al horno","Con papas, sin prisa y como en casa."],
+ empanadas:["Empanadas de queso y pino","De queso y de pino, crujientes y para compartir con las manos."],
+ wok:["Wok de verduras","Rápido, con verduras salteadas y un toque oriental."]
+};
+// Preguntas: [pregunta, [opción 1, cenas que suma], [opción 2, cenas que suma], peso]
+// {de:n} = la opción que ganó (más votos) en la pregunta n. En caso de empate, sigue la que ya estaba.
+const PREGUNTAS=[
+ ["¿Qué se nos antoja más?",["Sushi del Gohan",["sushi"]],["Barros Luco del Mariet",["barrosluco"]],3],
+ ["Segunda ronda: ¿cuál gana?",{de:0},["Completo de la Central",["completo"]],5],
+ ["Tercera ronda: ¿cuál gana?",{de:1},["Milanesa con puré",["milanesa"]],7],
+ ["Cuarta ronda: ¿cuál gana?",{de:2},["Empanadas de queso y pino",["empanadas"]],9]
+];
+// Después de la 4.ª ronda viene la lámina 5: "Y hoy comeremos…" con redoble de tambores.
+const N=PREGUNTAS.length,$=id=>document.getElementById(id);
+const CFG=window.TRIVIA_CONFIG||{},URL_=(CFG.SUPABASE_URL||"").replace(/\/$/,""),KEY=CFG.SUPABASE_ANON_KEY||"",ONLINE=!!(URL_&&KEY);
+const LETRAS="ABCDEFGHJKLMNPQRSTUVWXYZ";
+// Personajes (dibujos propios en SVG): [nombre, color de fondo, dibujo]
+const K="#2a1a14";
+const PERSONAJES={
+ mono:["Monito kawaii","#ffe3ec",`<circle cx="20" cy="52" r="13" fill="#8b5a3c"/><circle cx="20" cy="52" r="7" fill="#f3c9a8"/><circle cx="80" cy="52" r="13" fill="#8b5a3c"/><circle cx="80" cy="52" r="7" fill="#f3c9a8"/><circle cx="50" cy="52" r="30" fill="#8b5a3c"/><ellipse cx="50" cy="62" rx="22" ry="17" fill="#f3c9a8"/><circle cx="41" cy="48" r="10" fill="#f3c9a8"/><circle cx="59" cy="48" r="10" fill="#f3c9a8"/><circle cx="41" cy="50" r="5" fill="${K}"/><circle cx="43" cy="48" r="1.8" fill="#fff"/><circle cx="59" cy="50" r="5" fill="${K}"/><circle cx="61" cy="48" r="1.8" fill="#fff"/><ellipse cx="33" cy="62" rx="4" ry="2.5" fill="#ff8fa8"/><ellipse cx="67" cy="62" rx="4" ry="2.5" fill="#ff8fa8"/><path d="M45 66q5 5 10 0" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`],
+ dino:["Dinosaurio","#dff5e1",`<path d="M30 41l4-12 6 9zM42 34l6-12 5 11zM56 30l7-11 3 12z" fill="#2e7d32"/><path d="M20 86Q18 42 50 33Q82 27 85 52Q87 71 66 72H60V86Z" fill="#4caf50"/><circle cx="62" cy="47" r="6" fill="#fff"/><circle cx="63.5" cy="47" r="3.5" fill="${K}"/><circle cx="79" cy="52" r="1.6" fill="#1b5e20"/><path d="M60 62q10 5 20-2" stroke="#1b5e20" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="9" ry="12" fill="#81c784"/>`],
+ perrito:["Perrito","#fff1d6",`<ellipse cx="25" cy="50" rx="10" ry="20" fill="#8b5a2b" transform="rotate(15 25 50)"/><ellipse cx="75" cy="50" rx="10" ry="20" fill="#8b5a2b" transform="rotate(-15 75 50)"/><circle cx="50" cy="54" r="28" fill="#e8b878"/><circle cx="62" cy="41" r="7" fill="#c98d4f"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#fbe6c6"/><circle cx="40" cy="50" r="4" fill="${K}"/><circle cx="60" cy="50" r="4" fill="${K}"/><ellipse cx="50" cy="60" rx="5" ry="3.5" fill="${K}"/><path d="M46 69q4 10 8 0z" fill="#ff7a90"/>`],
+ pajaro:["Pájaro","#dff0ff",`<path d="M47 29q2-11 9-9q-5 3-3 10z" fill="#f4b400"/><circle cx="50" cy="55" r="28" fill="#ffd23f"/><ellipse cx="50" cy="67" rx="16" ry="12" fill="#fff3b0"/><ellipse cx="27" cy="60" rx="7" ry="13" fill="#f4b400" transform="rotate(20 27 60)"/><ellipse cx="73" cy="60" rx="7" ry="13" fill="#f4b400" transform="rotate(-20 73 60)"/><circle cx="42" cy="48" r="4" fill="${K}"/><circle cx="58" cy="48" r="4" fill="${K}"/><path d="M45 54l5 7 5-7z" fill="#ff8c1a"/><ellipse cx="36" cy="57" rx="3.5" ry="2" fill="#ff9e80"/><ellipse cx="64" cy="57" rx="3.5" ry="2" fill="#ff9e80"/>`],
+ hamster:["Hámster","#ffe9d6",`<circle cx="29" cy="32" r="9" fill="#e89a5a"/><circle cx="29" cy="32" r="5" fill="#ffb3a7"/><circle cx="71" cy="32" r="9" fill="#e89a5a"/><circle cx="71" cy="32" r="5" fill="#ffb3a7"/><ellipse cx="50" cy="56" rx="32" ry="28" fill="#f2a65e"/><ellipse cx="50" cy="64" rx="24" ry="18" fill="#fff1dc"/><circle cx="30" cy="64" r="7" fill="#ffc2b4"/><circle cx="70" cy="64" r="7" fill="#ffc2b4"/><circle cx="40" cy="52" r="4" fill="${K}"/><circle cx="60" cy="52" r="4" fill="${K}"/><circle cx="50" cy="59" r="2.5" fill="#ff8fa8"/><rect x="47" y="63" width="6" height="6" rx="1" fill="#fff" stroke="#d9c7b0"/>`],
+ ninja:["Ninja","#e6e3f5",`<path d="M76 40l16-6-5 10 7 5-18 1z" fill="#e63b2e"/><circle cx="50" cy="52" r="30" fill="#3b3553"/><rect x="21" y="35" width="58" height="5" rx="2" fill="#e63b2e"/><rect x="24" y="43" width="52" height="15" rx="7.5" fill="#f3c9a8"/><ellipse cx="40" cy="50.5" rx="3" ry="3.5" fill="${K}"/><ellipse cx="60" cy="50.5" rx="3" ry="3.5" fill="${K}"/><path d="M35 45l8 2M65 45l-8 2" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`],
+ robot:["Robot","#e0f2f1",`<line x1="50" y1="18" x2="50" y2="30" stroke="#78909c" stroke-width="3"/><circle cx="50" cy="16" r="4" fill="#e63b2e"/><rect x="17" y="44" width="7" height="14" rx="2" fill="#78909c"/><rect x="76" y="44" width="7" height="14" rx="2" fill="#78909c"/><rect x="24" y="30" width="52" height="46" rx="10" fill="#b0bec5"/><rect x="30" y="38" width="40" height="22" rx="6" fill="#263238"/><circle cx="41" cy="49" r="4" fill="#4dd0e1"/><circle cx="59" cy="49" r="4" fill="#4dd0e1"/><rect x="38" y="65" width="24" height="5" rx="2" fill="#78909c"/>`]
+};
+function AV(k){const p=PERSONAJES[k]||PERSONAJES.mono;return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${p[1]}"/>${p[2]}</svg></span>`}
+function avSvg(k){const p=PERSONAJES[k];return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${p[1]}"/>${p[2]}</svg>`}
+// S = estado de la partida. counts[i] = [votos opción 1, votos opción 2]; picks[i] = opción ganadora.
+let S,G=null,timer=null,sig="";
+
+function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function status(t){$("status").textContent=t||"";$("status").hidden=!t}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+async function api(path,opts={}){
+ const r=await fetch(`${URL_}/rest/v1/${path}`,{...opts,headers:{apikey:KEY,Authorization:`Bearer ${KEY}`,"Content-Type":"application/json",...(opts.headers||{})}});
+ if(!r.ok){const e=new Error(`${r.status} ${await r.text()}`);e.status=r.status;throw e}
+ const t=await r.text();return t?JSON.parse(t):null;
+}
+// Opción j de la pregunta i; si es {de:n}, la que ganó la pregunta n.
+function opt(i,j){const o=PREGUNTAS[i][j+1];if(o&&o.de!=null){const p=S.picks[o.de];return opt(o.de,p==null?0:p)}return o}
+function fresh(){return{view:"intro",i:0,picks:[],counts:[],skip:[],saved:false,seed:Math.random()}}
+
+// La cena ganadora es la que gana la última ronda del torneo (la más votada).
+function ganadora(){return opt(N-1,S.picks[N-1]??0)[1][0]}
+
+// ---------- Redoble de tambores (sonido generado, sin archivos) ----------
+let AC=null;
+function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==="suspended")AC.resume();return AC}catch{return null}}
+// El navegador solo deja sonar audio después de un toque: lo "despertamos" en cada toque.
+for(const ev of ["pointerdown","keydown"])document.addEventListener(ev,()=>audio(),{capture:true});
+function ruido(a,seg){const b=a.createBuffer(1,Math.floor(a.sampleRate*seg),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function redoble(dur){
+ const a=audio();if(!a)return;
+ const t0=a.currentTime+.05,master=a.createGain();master.gain.value=.7;master.connect(a.destination);
+ const bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800;bp.Q.value=.7;bp.connect(master);
+ const golpe=ruido(a,.08);
+ // Golpes de caja cada vez más rápidos y fuertes
+ for(let t=t0;t<t0+dur;){const p=(t-t0)/dur,s=a.createBufferSource(),g=a.createGain();
+  s.buffer=golpe;g.gain.setValueAtTime(.12+.6*p,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);
+  s.connect(g);g.connect(bp);s.start(t);s.stop(t+.08);t+=.06-.025*p+Math.random()*.006}
+ // Platillo + bombo al final
+ const tc=t0+dur,cs=a.createBufferSource(),hp=a.createBiquadFilter(),cg=a.createGain();
+ cs.buffer=ruido(a,1.6);hp.type="highpass";hp.frequency.value=5000;
+ cg.gain.setValueAtTime(.9,tc);cg.gain.exponentialRampToValueAtTime(.001,tc+1.5);
+ cs.connect(hp);hp.connect(cg);cg.connect(master);cs.start(tc);
+ const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(150,tc);o.frequency.exponentialRampToValueAtTime(45,tc+.3);
+ og.gain.setValueAtTime(1,tc);og.gain.exponentialRampToValueAtTime(.001,tc+.4);o.connect(og);og.connect(master);o.start(tc);o.stop(tc+.45);
+}
+
+// ---------- Pantallas ----------
+function show(v){S.view=v;for(const id of ["intro","lobby","game","wait","end"])$(id).hidden=id!==v;
+ $("qPill").hidden=!(v==="game"||v==="wait");$("mesaPill").hidden=!G;if(G)$("mesaCode").textContent=G.codigo}
+function render(){
+ if(S.view==="intro"||S.view==="lobby"){$("bar").style.width="0";return}
+ const i=S.i;$("bar").style.width=Math.min(i,N)/N*100+"%";
+ if(i>=N){show("end");return renderEnd()}
+ $("num").textContent=i+1;$("tot").textContent=N;
+ if(G&&G.voted(i)){show("wait");return renderWait()}
+ show("game");
+ $("q").textContent=PREGUNTAS[i][0];
+ $("qHint").textContent=G?"Tu voto es secreto hasta que vote todo el mundo · teclas 1 y 2":"Elige un plato · teclas 1 y 2";
+ const mine=G?null:S.picks[i];
+ $("plates").innerHTML=[opt(i,0),opt(i,1)].map((o,j)=>`<button class="plate ${mine===j?"picked":""}" data-j="${j}"><span class="k">${j+1}</span>${esc(o[0])}</button>`).join("");
+ $("back").hidden=!!G;$("back").disabled=i===0;
+}
+function renderWait(){
+ const i=S.i,who=G.people,done=new Set(G.votos.filter(v=>v.pregunta===i).map(v=>v.participante));
+ const mine=G.votos.find(v=>v.pregunta===i&&v.participante===G.me);
+ $("waitQ").textContent=`Pregunta ${i+1}: ${PREGUNTAS[i][0]}`;
+ $("waitCount").textContent=`Han votado ${done.size} de ${who.length}`;
+ $("waitPeople").innerHTML=who.map(p=>`<li class="${done.has(p.id)?"done":""} ${p.id===G.me?"me":""}">${AV(p.personaje)}${esc(p.nombre)}</li>`).join("");
+ $("waitMine").textContent=mine?`Tu voto: ${opt(i,mine.eleccion)[0]}`:"";
+}
+// Lámina 5: "Y hoy comeremos…" + redoble de 3 segundos y luego la cena que votaron todos.
+const DUR=3;let revealT=null;
+function renderEnd(){
+ const k=ganadora(),c=CENAS[k];
+ $("winner").innerHTML=`<strong>${esc(c[0])}</strong>`;
+ $("why").textContent=c[1];
+ $("tallyTitle").textContent=G?"Lo que votó la mesa":"Tus elecciones";
+ $("tally").innerHTML=PREGUNTAS.map((q,i)=>{const n=S.counts[i]||[0,0],p=S.picks[i]??0;
+  return `<li><span>${esc(opt(i,0)[0])} vs ${esc(opt(i,1)[0])}</span><span>${esc(opt(i,p)[0])}${G?` · ${n[p]} de ${n[0]+n[1]}`:""}</span></li>`}).join("");
+ if(!S.revealed){
+  S.revealed=true;clearTimeout(revealT);
+  $("reveal").classList.add("rolling");$("winner").hidden=true;$("why").hidden=true;$("replay").hidden=true;$("drumHint").hidden=false;
+  redoble(DUR);
+  revealT=setTimeout(()=>{$("reveal").classList.remove("rolling");$("winner").hidden=false;$("why").hidden=false;$("replay").hidden=false;$("drumHint").hidden=true;
+   $("winner").classList.remove("pop");void $("winner").offsetWidth;$("winner").classList.add("pop")},DUR*1000);
+ }
+ saveResult(k);
+ if(ONLINE)loadPop();
+}
+async function saveResult(cena){
+ // En grupo solo guarda quien creó la mesa, una vez por mesa.
+ if(!ONLINE||S.saved||S.skip.length)return;
+ if(G&&(!G.host||load("guardado-"+G.codigo)))return;
+ S.saved=true;if(G)store("guardado-"+G.codigo,true);
+ const respuestas=PREGUNTAS.map((q,i)=>({pregunta:q[0],eleccion:opt(i,S.picks[i])[0],votos:S.counts[i]}));
+ try{await api("resultados",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cena,respuestas,sala:G?G.codigo:null,participantes:G?G.people.length:1})});loadPop()}
+ catch(e){console.error(e)}
+}
+async function loadPop(){
+ $("popCard").hidden=false;$("popNote").textContent="Cargando…";
+ try{
+  const rows=await api("resultados?select=cena&order=creada_en.desc&limit=1000"),n={};
+  for(const r of rows)if(CENAS[r.cena])n[r.cena]=(n[r.cena]||0)+1;
+  const list=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,5),top=list.length?list[0][1]:1;
+  $("pop").innerHTML=list.map(([k,v])=>`<div class="bar"><span>${esc(CENAS[k][0])}</span><span class="t"><i style="width:${v/top*100}%"></i></span><span class="v">${v}</span></div>`).join("");
+  $("popNote").textContent=list.length?`Según las últimas ${rows.length} partidas.`:"Todavía no hay partidas guardadas.";
+ }catch(e){console.error(e);$("popNote").textContent="No se pudo cargar."}
+}
+
+// ---------- Jugar solo ----------
+function soloPick(j){S.picks[S.i]=j;S.counts[S.i]=j?[0,1]:[1,0];S.i++;render();focusPlate()}
+function focusPlate(){const p=document.querySelector("#plates .plate");if(p&&!$("game").hidden)p.focus()}
+
+// ---------- Jugar en grupo ----------
+function cuantos(){const n=Math.round(+$("cuantos").value||3);return Math.min(20,Math.max(2,n))}
+function mesaLink(c){const u=new URL(location.href);u.search="?mesa="+c;u.hash="";return u.toString()}
+async function createMesa(){
+ const nombre=P.nombre,esperados=cuantos();
+ busy(true);
+ for(let t=0;t<6;t++){
+  const codigo=Array.from({length:4},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join("");
+  try{await api("salas",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({codigo,esperados})});return enter(codigo,nombre,true)}
+  catch(e){if(e.status!==409){console.error(e);busy(false);return joinErr("No se pudo crear la mesa. Revisa la conexión.")}}
+ }
+ busy(false);joinErr("No se pudo crear la mesa. Inténtalo otra vez.");
+}
+async function joinMesa(){
+ const nombre=P.nombre,codigo=$("codeIn").value.trim().toUpperCase();
+ if(!/^[A-Z]{4}$/.test(codigo))return joinErr("El código tiene 4 letras.");
+ busy(true);
+ try{const [sala]=await api(`salas?codigo=eq.${codigo}&select=codigo,empezada,esperados`);
+  if(!sala){busy(false);return joinErr("No existe una mesa con ese código.")}
+  if(sala.empezada){busy(false);return joinErr("Esa mesa ya empezó. Pide que creen otra.")}
+  const ya=await api(`participantes?sala=eq.${codigo}&select=id`);
+  if(sala.esperados&&ya.length>=sala.esperados){busy(false);return joinErr("Esa mesa ya está completa.")}
+  await enter(codigo,nombre,false);
+ }catch(e){console.error(e);busy(false);joinErr("No se pudo entrar en la mesa.")}
+}
+async function enter(codigo,nombre,host){
+ const [p]=await api("participantes?select=id",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({sala:codigo,nombre,personaje:P.personaje})});
+ store("mesa",{codigo,me:p.id,host});busy(false);
+ try{history.replaceState(null,"",mesaLink(codigo))}catch{}
+ startGroup({codigo,me:p.id,host});
+}
+function busy(b){$("createBtn").disabled=b;$("joinBtn").disabled=b;if(b)joinErr("")}
+function joinErr(t){$("joinErr").textContent=t}
+function startGroup(m){
+ G={...m,people:[],votos:[],empezada:false,voted(i){return this.votos.some(v=>v.pregunta===i&&v.participante===this.me)}};
+ S=fresh();show("lobby");renderLobby();poll();clearInterval(timer);timer=setInterval(poll,2000);
+}
+function leaveGroup(){clearInterval(timer);timer=null;store("mesa",null);G=null;sig="";try{history.replaceState(null,"",location.pathname)}catch{}S=fresh();show("intro");introMode();render()}
+async function poll(){
+ if(!G)return;const c=G.codigo;
+ try{
+  const [salas,people,votos]=await Promise.all([api(`salas?codigo=eq.${c}&select=empezada,esperados`),api(`participantes?sala=eq.${c}&select=id,nombre,personaje&order=creado_en.asc`),api(`votos?sala=eq.${c}&select=participante,pregunta,eleccion`)]);
+  if(!G||G.codigo!==c)return;
+  if(!salas.length){status("Esta mesa ya no existe.");return leaveGroup()}
+  status("");
+  G.empezada=salas[0].empezada;G.esperados=salas[0].esperados;G.people=people;G.votos=votos;
+  if(!people.some(p=>p.id===G.me)){status("Ya no estás en esta mesa.");return leaveGroup()}
+  // Empieza sola cuando ya se unieron todos los que se esperaban.
+  if(!G.empezada&&G.esperados&&people.length>=G.esperados){empezar();return}
+  update();
+ }catch(e){console.error(e);status("Sin conexión… reintentando")}
+}
+// Recalcula qué pregunta toca: la primera en la que todavía falta alguien por votar.
+function update(){
+ const s=JSON.stringify([G.empezada,G.people.length,G.votos.length]);if(s===sig)return;sig=s;
+ if(!G.empezada){show("lobby");return renderLobby()}
+ const ids=new Set(G.people.map(p=>p.id));S.picks=[];S.counts=[];let i=0;
+ for(;i<N;i++){const vs=G.votos.filter(v=>v.pregunta===i&&ids.has(v.participante));
+  if(vs.length<G.people.length)break;
+  const c=[0,1].map(j=>vs.filter(v=>v.eleccion===j).length);S.counts[i]=c;S.picks[i]=c[1]>c[0]?1:0}
+ const moved=i!==S.i||S.view==="lobby"||S.view==="intro";S.i=i;
+ if(S.view==="lobby"||S.view==="intro")S.view="game";
+ if(i>=N){clearInterval(timer);timer=null}
+ render();
+ if(moved)focusPlate();
+}
+function renderLobby(){
+ $("lobbyCode").textContent=G.codigo;$("lobbyLink").textContent=mesaLink(G.codigo);
+ const n=G.people.length,e=G.esperados;
+ $("lobbyCount").textContent=e?`${n} de ${e}`:n;
+ $("lobbyPeople").innerHTML=G.people.map((p,k)=>`<li class="${p.id===G.me?"me":""}">${AV(p.personaje)}${esc(p.nombre)}${k===0?" (anfitrión)":""}</li>`).join("");
+ $("beginBtn").hidden=!G.host||n<2;
+ const faltan=e?e-n:0;
+ $("lobbyHint").textContent=faltan>0?`La trivia empieza sola cuando estén todos. ${faltan===1?"Falta 1 persona":`Faltan ${faltan} personas`}: compárteles el enlace.`:"¡Están todos! Empezando…";
+}
+async function groupPick(j){
+ const i=S.i;if(G.voted(i))return;
+ const v={sala:G.codigo,participante:G.me,pregunta:i,eleccion:j};
+ G.votos.push(v);sig="";update();
+ try{await api("votos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(v)})}
+ catch(e){if(e.status!==409){console.error(e);G.votos=G.votos.filter(x=>x!==v);sig="";update();status("No se pudo enviar tu voto. Inténtalo otra vez.")}}
+}
+
+// ---------- Usuario y personaje ----------
+// P = perfil guardado en este teléfono: {nombre, personaje}
+let P=null,avSel=null;
+function introMode(){
+ const edit=!P;$("profileBox").hidden=!edit;$("menuBox").hidden=edit;
+ if(edit){$("name").value=$("name").value||"";drawAvs()}
+ else{$("meAv").innerHTML=AV(P.personaje);$("meName").textContent=P.nombre}
+}
+function drawAvs(){
+ $("avs").innerHTML=Object.entries(PERSONAJES).map(([k,p])=>`<button type="button" class="avb" role="radio" aria-checked="${k===avSel}" data-k="${k}">${avSvg(k)}<span>${esc(p[0])}</span></button>`).join("");
+}
+$("avs").addEventListener("click",e=>{const b=e.target.closest(".avb");if(!b)return;avSel=b.dataset.k;drawAvs();$("profErr").textContent="";const n=document.querySelector(`.avb[data-k="${avSel}"]`);if(n)n.focus()});
+$("profileBox").addEventListener("submit",e=>{e.preventDefault();
+ const nombre=$("name").value.trim();
+ if(!nombre)return $("profErr").textContent="Escribe un nombre de usuario.";
+ if(!avSel)return $("profErr").textContent="Elige un personaje.";
+ P={nombre,personaje:avSel};store("perfil",P);$("profErr").textContent="";introMode();
+ if(qs&&ONLINE&&!G)joinMesa()});
+$("editProf").addEventListener("click",()=>{$("name").value=P.nombre;avSel=P.personaje;P=null;introMode();$("name").focus()});
+
+// ---------- Eventos ----------
+$("soloBtn").addEventListener("click",()=>{S=fresh();S.view="game";render();focusPlate()});
+$("createBtn").addEventListener("click",createMesa);
+$("joinBtn").addEventListener("click",joinMesa);
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter")joinMesa()});
+// Marca la mesa como empezada (lo hace cualquier teléfono de la mesa al ver que están todos, o el anfitrión con el botón).
+let empezando=false;
+async function empezar(){
+ if(!G||empezando)return;empezando=true;$("beginBtn").disabled=true;
+ try{await api(`salas?codigo=eq.${G.codigo}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({empezada:true})});G.empezada=true;sig="";update()}
+ catch(e){console.error(e);status("No se pudo empezar. Inténtalo otra vez.")}
+ empezando=false;$("beginBtn").disabled=false;
+}
+$("beginBtn").addEventListener("click",empezar);
+$("menos").addEventListener("click",()=>{$("cuantos").value=Math.max(2,cuantos()-1)});
+$("mas").addEventListener("click",()=>{$("cuantos").value=Math.min(20,cuantos()+1)});
+$("cuantos").addEventListener("change",()=>{$("cuantos").value=cuantos()});
+$("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(mesaLink(G.codigo));$("copyBtn").textContent="¡Enlace copiado!"}catch{$("copyBtn").textContent="Copia el enlace de arriba"}setTimeout(()=>$("copyBtn").textContent="Copiar enlace para invitar",2500)});
+$("leaveBtn").addEventListener("click",leaveGroup);
+$("plates").addEventListener("click",e=>{const b=e.target.closest(".plate");if(!b)return;G?groupPick(+b.dataset.j):soloPick(+b.dataset.j)});
+$("back").addEventListener("click",()=>{if(!G&&S.i>0){S.i--;render()}});
+$("again").addEventListener("click",()=>{if(G)return leaveGroup();S=fresh();S.view="game";render();window.scrollTo(0,0)});
+$("replay").addEventListener("click",()=>{S.revealed=false;renderEnd()});
+document.addEventListener("keydown",e=>{if(S.view!=="game"||e.target.tagName==="INPUT")return;
+ if(e.key==="1"||e.key==="2"){const j=+e.key-1;G?groupPick(j):soloPick(j)}
+ else if(e.key==="Backspace"&&!G&&S.i>0){S.i--;render()}});
+
+// ---------- Inicio ----------
+S=fresh();
+{const p=load("perfil");if(p&&p.nombre&&PERSONAJES[p.personaje])P=p}
+introMode();
+const qs=new URLSearchParams(location.search).get("mesa");
+if(ONLINE){
+ $("groupBox").hidden=false;$("soloBtn").textContent="Jugar solo";$("soloBtn").className="btn alt small";
+ if(qs)$("codeIn").value=qs.toUpperCase().slice(0,4);
+ const m=load("mesa");
+ if(P&&m&&m.codigo&&(!qs||qs.toUpperCase()===m.codigo))startGroup(m);else{show("intro");render();if(P&&qs)joinMesa()}
+}else{status("Modo sin conexión: configura Supabase en config.js para jugar en grupo.");show("intro");render()}
+}
+</script>
+</body>
+</html>
