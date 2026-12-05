@@ -106,3 +106,11 @@ create policy "unirse a sala" on public.participantes for insert to anon, authen
                       where s.codigo = participantes.sala and not s.empezada
                         and (s.esperados is null or
                              (select count(*) from public.participantes p where p.sala = s.codigo) < s.esperados)));
+
+-- Permisos para la web (clave "anon"). Necesarios si el proyecto se creó sin
+-- "Grant API access to new tables automatically". Las reglas RLS de arriba siguen mandando.
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.salas, public.participantes, public.votos, public.resultados to anon, authenticated;
+grant update (empezada) on public.salas to anon, authenticated;
+grant select on public.votos_por_pregunta to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
